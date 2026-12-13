@@ -1083,6 +1083,7 @@ body.rfx #rnkFila .rad{animation:none}
       <button id="btnIdioma" class="ico lang" type="button" data-noi18n aria-label="Idioma / Language">🌐 <span id="langTag">PT</span></button>
     </div>
   </header>
+  <button id="btnMural" type="button">📢 <span>Quadro de avisos</span> <b data-noi18n></b></button>
   <p class="sub">Gire a roleta, crie seu personagem e lute por turnos.</p>
   <div class="score" id="score" data-w="cabecalho"></div>
   <p class="bzn" id="bzNome"></p>
@@ -1117,6 +1118,7 @@ body.rfx #rnkFila .rad{animation:none}
   <section id="grupos" hidden></section>
   <section id="idioma" hidden></section>
   <section id="ajustes" hidden></section>
+  <section id="mural" hidden></section>
   <section id="mochila" hidden></section>
   <section id="campanha" hidden></section>
   <section id="academia" hidden></section>
@@ -1543,13 +1545,13 @@ function fichaHTML(p){
   <div class="card"><h2 style="margin-top:0">Buffs somados</h2>
     <div style="font-size:14px">${Object.keys(buffsTotal(p)).map(s => `<div class="kv"><span>${BUFF_TXT[s](buffsTotal(p)[s])}</span></div>`).join("") || "Nenhum buff."}</div></div>`;
 }
-const SECOES = ["home", "sheet", "lista", "preview", "battle", "codex", "modos", "desafios", "idioma", "ajustes", "mochila", "campanha", "academia", "recrutar", "loja", "ranq", "ranking", "grupos"];
+const SECOES = ["home", "sheet", "lista", "preview", "battle", "codex", "modos", "desafios", "idioma", "ajustes", "mochila", "campanha", "academia", "recrutar", "loja", "ranq", "ranking", "grupos", "mural"];
 function ver(...ativas){
   if(giroPend && !ativas.includes("sheet")) fecharGiro();
   SECOES.forEach(id => $(id).hidden = !ativas.includes(id));
   document.body.classList.toggle("bt", ativas.includes("battle"));
-  document.body.classList.toggle("sec", ["lista", "codex", "modos", "desafios", "idioma", "ajustes", "mochila", "campanha", "academia", "recrutar", "loja", "ranq", "ranking", "grupos"].some(s => ativas.includes(s)));
-  const nav = {lista: "btnLista", codex: "btnCodex", modos: "btnModos", desafios: "btnDesafios", loja: "btnLoja", idioma: "btnIdioma", ajustes: "btnAjustes", ranq: "btnModos", ranking: "btnModos", grupos: "btnModos"};
+  document.body.classList.toggle("sec", ["lista", "codex", "modos", "desafios", "idioma", "ajustes", "mochila", "campanha", "academia", "recrutar", "loja", "ranq", "ranking", "grupos", "mural"].some(s => ativas.includes(s)));
+  const nav = {lista: "btnLista", codex: "btnCodex", modos: "btnModos", desafios: "btnDesafios", loja: "btnLoja", idioma: "btnIdioma", ajustes: "btnAjustes", ranq: "btnModos", ranking: "btnModos", grupos: "btnModos", mural: "btnMural"};
   const k = Object.keys(nav).find(s => ativas.includes(s));
   if(k) navOn(nav[k]); else if(ativas.includes("home")) navOn("btnInicio");
   ativas.forEach(id => { if(id === "home" || id === "battle") return; const s = $(id); s.classList.remove("in"); void s.offsetWidth; s.classList.add("in"); });
@@ -1557,7 +1559,7 @@ function ver(...ativas){
   queueMicrotask(() => { if(typeof rhInicio === "function") rhInicio(rhSoInicio()); });
 }
 function navOn(id){
-  document.querySelectorAll("#dock button, #btnIdioma, #btnAjustes").forEach(b => { const on = b.id === id; b.classList.toggle("on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll("#dock button, #btnIdioma, #btnAjustes, #btnMural").forEach(b => { const on = b.id === id; b.classList.toggle("on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 let toastT;
 let toastQ = [];
@@ -5116,7 +5118,7 @@ const RH_FUNDOS = [
   {id: "liso", nome: "Cor lisa", bioma: null}];
 const RH_FUNDO_IMG = {};   // gancho: RH_FUNDO_IMG.<id> = "data:image/..." (ou URL) vence a cena em pixel art daquele fundo
 const FUNDO_ABAS = [["modos", "Modos", "vulcao"], ["herois", "Heróis", "floresta"], ["indice", "Índice", "cavernas"], ["desafios", "Desafios", "montanha"], ["loja", "Loja", "ilha"]];
-const FUNDO_SECAO = {lista: "herois", mochila: "herois", academia: "herois", recrutar: "herois", codex: "indice", ajustes: "indice", idioma: "indice", modos: "modos", campanha: "modos", desafios: "desafios", loja: "loja", ranq: "modos", ranking: "desafios", grupos: "herois"};
+const FUNDO_SECAO = {lista: "herois", mochila: "herois", academia: "herois", recrutar: "herois", codex: "indice", ajustes: "indice", idioma: "indice", modos: "modos", campanha: "modos", desafios: "desafios", loja: "loja", ranq: "modos", ranking: "desafios", mural: "desafios", grupos: "herois"};
 const FUNDO_KEY = "rh_fundo_v1";
 function fundoNormaliza(c){
   c = c && typeof c === "object" ? c : {};
@@ -11362,7 +11364,12 @@ function hudBatalhaUI(){
    teclas, interface), presets (rh_hud_presets_v1, até 20, com "Última configuração (não salva)" e Desfazer, exportar e
    importar JSON com versão), áudio (rh_audio_v1), gráficos, jogabilidade, idioma, dados do save e sobre.
    "Redefinir para o padrão" usa HUD_PADRAO (imutável) e nunca apaga presets. */
-const APP_VERSAO = "1.0.0 · Pixel Épico v19";
+const NOTAS = [{v: "1.0", data: "13/12/2026", itens: [
+  "Quadro de avisos: novidades, ideias, votações e opiniões (botão 📢 no topo).",
+  "Versão Beta numerada: cada mudança sobe o número.",
+  "Ajustes > Conta: dá para sair e entrar em outra conta.",
+  "Administração do jogo restrita à conta do dono."]}];
+const APP_VERSAO = "Beta " + NOTAS[0].v;
 const PRESETS_KEY = "rh_hud_presets_v1", PRESETS_MAX = 20, PRESETS_VERSAO = 1, SAVE_VERSAO = 1;
 const HUD_ANCORAS = {se: "top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 8px)", sd: "top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px)",
   ie: "bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 8px)", id: "bottom:calc(env(safe-area-inset-bottom,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px)"};
@@ -11515,7 +11522,7 @@ const AJ_PAINEIS = {
   },
   sobre(){
     const cores = ["--rh-void", "--rh-noite-0", "--rh-noite-1", "--rh-azul", "--rh-indigo", "--rh-violeta", "--rh-magenta", "--rh-rosa", "--rh-ciano", "--rh-ouro", "--rh-ambar", "--rh-prata", "--rh-cachecol", "--rh-terra"];
-    return `<div class="card"><h3>ℹ️ Roulette Heroes</h3><p data-noi18n><b id="admVer">${APP_VERSAO}</b></p><p class="desc">Gire a roleta, crie seu personagem e lute por turnos.</p></div>
+    return `<div class="card"><h3>ℹ️ Roulette Heroes</h3><p data-noi18n><b>${APP_VERSAO}</b></p><p class="desc">Gire a roleta, crie seu personagem e lute por turnos.</p></div>
     <div class="card"><h3>🙌 Créditos</h3><p class="desc">Fontes: Press Start 2P e Pixelify Sans (licença OFL 1.1).</p><p class="desc">Sprites, ícones, cenários, música e efeitos sonoros são gerados por código dentro do próprio jogo.</p></div>
     <div class="card"><h3>🎨 Guia de estilo: Pixel Épico</h3><p class="desc">Pixel art de fantasia, céu noturno, a roleta dourada com raios arco-íris e heróis em contraluz. Grade de 4 px, sprites 32×42 e ícones 32×32 em escala inteira.</p>
       <div class="ajpal">${cores.map(c => `<i style="background:var(${c})" title="${c}"></i>`).join("")}</div>
@@ -11524,70 +11531,28 @@ const AJ_PAINEIS = {
   },
 };
 /* ADM-S19-INICIO */
-/* ---------- Modo ADM (só do dono) ----------
-   Como abrir: Ajustes > Sobre, toque 7 vezes seguidas no número da versão. Na primeira vez o jogo pede para criar um PIN (4+ caracteres,
-   guardado só como hash no aparelho, chave rh_adm_v1); depois pede o PIN a cada sessão. A aba 🛠️ ADM aparece em Ajustes só com o modo aberto.
-   Observação: é um portão de uso casual do próprio jogo offline; não é segurança forte (quem tem o arquivo do jogo pode editar o código).
-   Recursos: nível de desafio, fichas, vitórias e derrotas; herói livre (todos os campos, atributos, multiplicadores de vida e de dano, domínio);
-   inimigo livre ou gerado por nível; chefes fixos sem trava de PCT; Torre a partir de qualquer andar; cenário das lutas; pegar qualquer item.
-   Os multiplicadores admHp e admDano só valem em fichas que os têm (nada muda no jogo normal). */
-const ADM_KEY = "rh_adm_v1";
-const ADM = {ativo: false, aba: "prog", h: null, e: null, falhas: 0, bloq: 0, toques: 0, t0: 0};
+/* ---------- Painel ADM (só a conta administradora) ----------
+   A aba 🛡️ ADM aparece em Ajustes apenas com a conta de papel "admin" conectada (papel dado só pelo servidor). Não há PIN nem gesto escondido.
+   Sub-abas de gestão (painel, caixa, jogadores, fichas, avisos, temporada: o servidor confere o papel em cada rota) e de modo de teste
+   (progresso, herói, inimigo, torre, pegar item, efeitos, franquias). Os multiplicadores admHp e admDano só valem em fichas que os têm. */
+const ADM = {ativo: false, aba: "painel", h: null, e: null, q: "", vez: 0};
+const ADM_GESTAO = [["painel", "📊 Painel"], ["caixa", "📬 Caixa"], ["jogadores", "👤 Jogadores"], ["fichas", "💰 Fichas"], ["avisos", "📢 Avisos"], ["temporada", "📅 Temporada"]];
 const ADM_ABAS = [["prog", "🏆 Progresso"], ["heroi", "🧙 Herói"], ["inimigo", "👾 Inimigo"], ["torre", "🗼 Torre"], ["pegar", "🎁 Pegar"], ["fx", "✨ Efeitos"]];
 const ADM_ROT = {forca: "Força", velocidade: "Velocidade", inteligencia: "Inteligência", sorte: "Sorte", potPoder: "Potência do poder", maestriaPoder: "Maestria do poder", danoArma: "Dano da arma", maestriaArma: "Maestria da arma", maestriaEstilo: "Maestria do estilo"};
-function admHash(pin, sal){   // duas voltas de hash de 53 bits, 2000 vezes (portão casual)
-  const f = (s, seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0"); };
-  let s = sal + "|" + pin; for(let i = 0; i < 2000; i++) s = f(s, i); return s;
-}
 (() => {
   const st = document.createElement("style");
-  st.textContent = "#admPin{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:#000b;padding:16px}#admPin .card{width:min(360px,100%)}#admPin input{width:100%;margin:6px 0}" +
-    ".admp label{display:block;margin-top:8px}.admp .row{margin:8px 0}.admp .tabs{margin-bottom:8px}.admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}.admg input{width:100%}.admp select{width:100%}.admp h4{margin:14px 0 4px}";
+  st.textContent = ".admp label{display:block;margin-top:8px}.admp .row{margin:8px 0}.admp .tabs{margin-bottom:8px}.admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}.admg input{width:100%}.admp select{width:100%}.admp h4{margin:14px 0 4px}";
   document.head.appendChild(st);
 })();
-function admPergunta(titulo, dica, repete, valida){
-  const ov = document.createElement("div"); ov.id = "admPin"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("data-noi18n", "");
-  ov.innerHTML = `<div class="card"><h3>${titulo}</h3><p class="desc">${dica}</p><input id="admPin1" type="password" autocomplete="off" aria-label="PIN">${repete ? '<input id="admPin2" type="password" autocomplete="off" placeholder="Repita o PIN" aria-label="Repita o PIN">' : ""}<p id="admPinErro" class="desc" style="color:#ff6a6a" role="alert"></p><div class="row"><button type="button" class="primary" id="admPinOk">Entrar</button><button type="button" id="admPinNao">Cancelar</button></div></div>`;
-  document.body.appendChild(ov);
-  const fecha = () => ov.remove(), er = t => { $("admPinErro").textContent = t || ""; };
-  $("admPinNao").onclick = fecha;
-  const ok = () => {
-    if(Date.now() < ADM.bloq){ er("Muitas tentativas. Espere um pouco."); return; }
-    if(repete && $("admPin1").value !== $("admPin2").value){ er("Os dois PINs não são iguais."); return; }
-    const m = valida($("admPin1").value); if(m){ er(m); return; }
-    fecha();
-  };
-  $("admPinOk").onclick = ok;
-  ov.addEventListener("keydown", e => { if(e.key === "Enter") ok(); else if(e.key === "Escape") fecha(); });
-  $("admPin1").focus();
+function admSync(){   // a aba existe só enquanto a conta administradora está conectada
+  let adm = false; try{ adm = rhAdmin(); }catch(e){}
+  ADM.ativo = adm;
+  const i = AJ_ABAS.findIndex(a => a[0] === "adm");
+  if(adm){ if(i < 0) AJ_ABAS.unshift(["adm", "🛡️ ADM"]); AJ_PAINEIS.adm = admPainel; }
+  else { if(i >= 0) AJ_ABAS.splice(i, 1); delete AJ_PAINEIS.adm; }
 }
-function admEntrar(){
-  if(ADM.ativo){ mostrarAjustes("adm"); return; }
-  let cfg = null; try{ cfg = JSON.parse(localStorage.getItem(ADM_KEY) || "null"); }catch(e){}
-  if(!cfg || !cfg.h){
-    admPergunta("🛠️ Criar o PIN do ADM", "Escolha um PIN com 4 ou mais caracteres. Só você vai saber.", true, pin => {
-      if(pin.length < 4) return "Use 4 ou mais caracteres.";
-      const sal = uid(); try{ localStorage.setItem(ADM_KEY, JSON.stringify({s: sal, h: admHash(pin, sal)})); }catch(e){ return "Não foi possível guardar o PIN neste aparelho."; }
-      admLiga(); return "";
-    });
-  } else {
-    admPergunta("🛠️ Modo ADM", "Digite o seu PIN.", false, pin => {
-      if(admHash(pin, cfg.s) !== cfg.h){ ADM.falhas++; if(ADM.falhas >= 5){ ADM.falhas = 0; ADM.bloq = Date.now() + 30000; } return "PIN incorreto."; }
-      ADM.falhas = 0; admLiga(); return "";
-    });
-  }
-}
-function admLiga(){
-  ADM.ativo = true; try{ sessionStorage.setItem("rh_adm_sessao", "1"); }catch(e){}
-  admAba();
-  toast("🛠️ Modo ADM aberto");
-  mostrarAjustes("adm");
-}
-function admAba(){ if(!AJ_ABAS.some(a => a[0] === "adm")) AJ_ABAS.push(["adm", "🛠️ ADM"]); AJ_PAINEIS.adm = admPainel; }
 function admInimigoNovo(){ const e = gerar("CPU", pick(D.nomesCpu)); e.id = uid(); return e; }
-function admSair(){ ADM.ativo = false; try{ sessionStorage.removeItem("rh_adm_sessao"); }catch(e){} const i = AJ_ABAS.findIndex(a => a[0] === "adm"); if(i >= 0) AJ_ABAS.splice(i, 1); delete AJ_PAINEIS.adm; mostrarAjustes("sobre"); }
+
 
 /* ---- editor de ficha (herói ou inimigo) ---- */
 const admOpt = (lista, atual, vazio) => (vazio ? '<option value="">(nenhum)</option>' : "") + lista.map(n => `<option value="${esc(n)}"${n === atual ? " selected" : ""}>${esc(n)}</option>`).join("");
@@ -11614,11 +11579,22 @@ function admLeCampo(el){
   if(CATS.some(c => c[1] === campo) || campo === "fraqueza" || ADM_NUM.has(campo)){ try{ p.pct = pct(p); }catch(e){} }
 }
 function admPainel(){
-  if(!ADM.h) ADM.h = clonar(meu || gerar(jogador || "ADM", "Herói ADM"));
-  if(!ADM.e) ADM.e = admInimigoNovo();
-  const abas = ADM_ABAS.map(([k, n]) => `<button type="button" data-adm="aba" data-v="${k}" class="${k === ADM.aba ? "on" : ""}" aria-pressed="${k === ADM.aba}">${n}</button>`).join("");
-  const corpo = {prog: admProg, heroi: admHeroi, inimigo: admInimigo, torre: admTorre, pegar: admPegar, fx: admFx, franq: admFranq}[ADM.aba]();
-  return `<div class="admp" data-noi18n><div class="tabs">${abas}</div>${corpo}<div class="row" style="margin-top:14px"><button type="button" data-adm="sair">🔒 Fechar o modo ADM</button></div></div>`;
+  const botao = ([k, n]) => `<button type="button" data-adm="aba" data-v="${k}" class="${k === ADM.aba ? "on" : ""}" aria-pressed="${k === ADM.aba}">${n}</button>`;
+  const nav = `<p class="desc">Gestão do jogo</p><div class="tabs">${ADM_GESTAO.map(botao).join("")}</div><p class="desc">Modo de teste (só no seu aparelho)</p><div class="tabs">${ADM_ABAS.map(botao).join("")}</div>`;
+  let corpo;
+  if(ADM_GESTAO.some(a => a[0] === ADM.aba)){ corpo = `<div id="admCorpo"><p class="desc">Carregando…</p></div>`; setTimeout(admCarrega, 0); }
+  else {
+    if(!ADM.h) ADM.h = clonar(meu || gerar(jogador || "ADM", "Herói ADM"));
+    if(!ADM.e) ADM.e = admInimigoNovo();
+    corpo = {prog: admProg, heroi: admHeroi, inimigo: admInimigo, torre: admTorre, pegar: admPegar, fx: admFx, franq: admFranq}[ADM.aba]();
+  }
+  return `<div class="admp" data-noi18n>${nav}${corpo}</div>`;
+}
+async function admCarrega(){
+  const vez = ++ADM.vez, aba = ADM.aba;
+  let html;
+  try{ html = await rhAdminCorpo(aba, ADM.q); }catch(e){ html = `<div class="rnkAviso">⚠️ ${esc(e && e.message || "Não deu certo.")}</div>`; }
+  const el = $("admCorpo"); if(el && vez === ADM.vez && aba === ADM.aba) el.innerHTML = html;
 }
 const admBiomas = () => `<label for="adm_bioma">Cenário das lutas</label><select id="adm_bioma" data-adm-bioma><option value="">(sorteio normal)</option>${BIOMAS.map(b => `<option value="${b.id}"${b.id === ADM_BIOMA ? " selected" : ""}>${esc(b.nome)}</option>`).join("")}</select>`;
 function admProg(){
@@ -11702,11 +11678,10 @@ function admLutaLivre(e){
 function admAcao(a, el){
   const n = id => { const x = $(id); return x ? Math.max(0, Math.round(+x.value) || 0) : 0; };
   switch(a){
-    case "aba": ADM.aba = el.dataset.v; break;
+    case "aba": ADM.aba = el.dataset.v; ADM.q = ""; break;
     case "fxP": admFxToca("poder", +$("adm_fxp").value); return;
     case "fxPs": { const s = $("adm_fxp"); s.selectedIndex = (s.selectedIndex + 1) % s.options.length; admFxToca("poder", +s.value); return; }
     case "fxE": admFxToca("espada", +$("adm_fxe").value); return;
-    case "sair": admSair(); return;
     case "progAplica": if(meta && $("adm_fichas")) meta.fichas = n("adm_fichas"); if(meu){ meu.nivel = n("adm_nivel"); meu.vit = n("adm_vit"); meu.der = n("adm_der"); } salvarTudo(); if(typeof placar === "function") placar(); toast("🏆 Progresso atualizado"); break;
     case "franqNovo": admFranqNovo(el.dataset.v); break;
     case "franqNovo": admFranqNovo(el.dataset.v); break;
@@ -11729,11 +11704,6 @@ function admAcao(a, el){
 }
 document.addEventListener("click", e => {
   const t = e.target.closest ? e.target : e.target.parentElement; if(!t) return;
-  if(t.id === "admVer"){   // 7 toques seguidos no número da versão
-    const agora = Date.now(); if(agora - ADM.t0 > 5000) ADM.toques = 0; ADM.t0 = agora; ADM.toques++;
-    if(ADM.toques >= 7){ ADM.toques = 0; admEntrar(); }
-    return;
-  }
   const b = t.closest("[data-adm]"); if(b && ADM.ativo) admAcao(b.dataset.adm, b);
 });
 document.addEventListener("change", e => {
@@ -11742,7 +11712,6 @@ document.addEventListener("change", e => {
   else if(t.hasAttribute("data-adm-bioma")) ADM_BIOMA = t.value;
   else if(t.hasAttribute("data-adm-pcat")) admPcatMuda();
 });
-try{ if(sessionStorage.getItem("rh_adm_sessao") === "1"){ ADM.ativo = true; admAba(); } }catch(e){}
 /* ADM-S19-FIM */
 /* FRQ-S42-INICIO */
 /* ---------- Modo ADM: heróis de franquia com poder máximo (seção 42) ----------
@@ -11803,6 +11772,7 @@ if(!ADM_ABAS.some(a => a[0] === "franq")) ADM_ABAS.push(["franq", "👑 Franquia
 /* FRQ-S42-FIM */
 function mostrarAjustes(aba){
   if(aba) AJ_ABA = aba;
+  admSync();
   if(!AJ_PAINEIS[AJ_ABA]) AJ_ABA = "hud";
   ver("home", "ajustes");
   const tabs = AJ_ABAS.map(([k, n]) => `<button type="button" data-ajaba="${k}" class="${k === AJ_ABA ? "on" : ""}" role="tab" aria-selected="${k === AJ_ABA}" tabindex="${k === AJ_ABA ? 0 : -1}">${n}</button>`).join("");
@@ -12024,7 +11994,11 @@ function contaPainel(){
     : `<div class="card"><h3>☁️ Conta na nuvem</h3><p class="desc">Guarda o seu progresso na internet com nome e senha, protegido por senha. Você joga em qualquer aparelho e pode emprestar a conta. A senha é conferida no servidor e não existe recuperação: anote-a.</p>
         ${campo("ctNvNome", "Nome da conta", "text")}${campo("ctNvSenha", "Senha (6 a 64 caracteres)", "password")}
         <div class="row"><button type="button" data-ct="nvcria">✅ Criar conta na nuvem</button><button type="button" data-ct="nventra">🔓 Entrar na nuvem</button></div></div>`;
-  return msg + nuvem + corpo + entra + uso + bk;
+  const jogo = rhLogado()
+    ? `<div class="card"><h3>🎮 Conta do jogo</h3><p class="desc">Conectado como <b data-noi18n>${esc(RH_SESS.usuario)}</b>${rhAdmin() ? " · 🛡️ Admin" : ""}. É a conta da tela de entrada (ranqueado, caixa e grupos).</p>
+        <div class="row"><button type="button" class="primary" data-rh="trocar">🔁 Sair e entrar em outra conta</button></div></div>`
+    : `<div class="card"><h3>🎮 Conta do jogo</h3><p class="desc">Você não está conectado.</p><div class="row"><button type="button" class="primary" data-rh="login">🔑 Entrar na conta</button></div></div>`;
+  return msg + jogo + nuvem + corpo + entra + uso + bk;
 }
 async function contaAcao(b){
   const v = id => ($(id) || {}).value || "", re = (m) => { CT_MSG = m || ""; mostrarAjustes("conta"); };
@@ -14477,6 +14451,12 @@ Object.assign(I18N_ES, {"Domínios":"Dominios","▶ Ver expansão":"▶ Ver expa
 Object.assign(I18N_EN, {"📬 Caixa":"📬 Inbox","📬 Caixa de sugestões":"📬 Suggestion box","Conte o que você achou do jogo: sugestões, bugs, elogios ou críticas. O dono do jogo lê tudo e pode responder aqui mesmo.":"Tell us what you think of the game: suggestions, bugs, praise or criticism. The game's owner reads everything and can reply right here.","💡 Sugestão":"💡 Suggestion","🐞 Bug":"🐞 Bug","👏 Elogio":"👏 Praise","😕 Crítica":"😕 Criticism","💬 Outro":"💬 Other","Tipo da mensagem":"Message type","Nota":"Rating","Quanto você gosta do jogo? (opcional)":"How much do you like the game? (optional)","Sem nota":"No rating","Sua mensagem":"Your message","Escreva aqui…":"Write here…","📨 Enviar":"📨 Send","Minhas mensagens":"My messages","Você ainda não enviou nada.":"You haven't sent anything yet.","⏳ Aguardando envio":"⏳ Waiting to send","💬 Resposta do dono":"💬 Reply from the owner","📨 Enviada":"📨 Sent","👀 Lida":"👀 Read","✅ Resolvida":"✅ Resolved","🗄️ Arquivada":"🗄️ Archived","A mensagem precisa de pelo menos # caracteres.":"The message needs at least # characters.","✅ Enviada! Obrigado, o dono do jogo vai ler.":"✅ Sent! Thank you, the game's owner will read it.","📦 Guardada neste aparelho. Ela é enviada sozinha quando o servidor responder.":"📦 Saved on this device. It is sent automatically when the server responds.","Entre na conta para enviar mensagens.":"Sign in to send messages.","🔑 Entrar na conta":"🔑 Sign in","🛡️ Conta mestre":"🛡️ Master account","Você é o administrador: veja a aprovação do jogo e todas as mensagens no painel.":"You are the administrator: see the game's approval rating and every message in the panel.","📬 Abrir a caixa de entrada":"📬 Open the inbox"});
 Object.assign(I18N_ES, {"📬 Caixa":"📬 Buzón","📬 Caixa de sugestões":"📬 Buzón de sugerencias","Conte o que você achou do jogo: sugestões, bugs, elogios ou críticas. O dono do jogo lê tudo e pode responder aqui mesmo.":"Cuéntanos qué te parece el juego: sugerencias, errores, elogios o críticas. El dueño del juego lo lee todo y puede responder aquí mismo.","💡 Sugestão":"💡 Sugerencia","🐞 Bug":"🐞 Error","👏 Elogio":"👏 Elogio","😕 Crítica":"😕 Crítica","💬 Outro":"💬 Otro","Tipo da mensagem":"Tipo de mensaje","Nota":"Nota","Quanto você gosta do jogo? (opcional)":"¿Cuánto te gusta el juego? (opcional)","Sem nota":"Sin nota","Sua mensagem":"Tu mensaje","Escreva aqui…":"Escribe aquí…","📨 Enviar":"📨 Enviar","Minhas mensagens":"Mis mensajes","Você ainda não enviou nada.":"Aún no has enviado nada.","⏳ Aguardando envio":"⏳ Esperando envío","💬 Resposta do dono":"💬 Respuesta del dueño","📨 Enviada":"📨 Enviada","👀 Lida":"👀 Leída","✅ Resolvida":"✅ Resuelta","🗄️ Arquivada":"🗄️ Archivada","A mensagem precisa de pelo menos # caracteres.":"El mensaje necesita al menos # caracteres.","✅ Enviada! Obrigado, o dono do jogo vai ler.":"✅ ¡Enviada! Gracias, el dueño del juego la leerá.","📦 Guardada neste aparelho. Ela é enviada sozinha quando o servidor responder.":"📦 Guardada en este dispositivo. Se envía sola cuando el servidor responda.","Entre na conta para enviar mensagens.":"Inicia sesión para enviar mensajes.","🔑 Entrar na conta":"🔑 Iniciar sesión","🛡️ Conta mestre":"🛡️ Cuenta maestra","Você é o administrador: veja a aprovação do jogo e todas as mensagens no painel.":"Eres el administrador: mira la aprobación del juego y todos los mensajes en el panel.","📬 Abrir a caixa de entrada":"📬 Abrir el buzón"});
 /* fim I18N-CAIXA */
+/* I18N-MURAL */
+Object.assign(I18N_EN, {"Quadro de avisos":"News board","📢 Quadro de avisos":"📢 News board","Versão atual:":"Current version:","Tudo":"All","🆕 O que mudou":"🆕 What changed","🗳️ Opinar e votar":"🗳️ Vote and comment","📢 Aviso":"📢 Notice","🆕 Atualização":"🆕 Update","💭 Ideia":"💭 Idea","🗳️ Votação":"🗳️ Poll","💬 Opiniões (#)":"💬 Comments (#)","Sua opinião":"Your opinion","Entre na conta para votar e opinar.":"Sign in to vote and comment.","Publicações e votações precisam do servidor ligado.":"Posts and polls need the server online.","Nenhuma publicação ainda.":"No posts yet.","🗳️ Voto registrado.":"🗳️ Vote saved."});
+Object.assign(I18N_ES, {"Quadro de avisos":"Tablón de avisos","📢 Quadro de avisos":"📢 Tablón de avisos","Versão atual:":"Versión actual:","Tudo":"Todo","🆕 O que mudou":"🆕 Qué cambió","🗳️ Opinar e votar":"🗳️ Opinar y votar","📢 Aviso":"📢 Aviso","🆕 Atualização":"🆕 Actualización","💭 Ideia":"💭 Idea","🗳️ Votação":"🗳️ Votación","💬 Opiniões (#)":"💬 Opiniones (#)","Sua opinião":"Tu opinión","Entre na conta para votar e opinar.":"Inicia sesión para votar y opinar.","Publicações e votações precisam do servidor ligado.":"Las publicaciones y votaciones necesitan el servidor.","Nenhuma publicação ainda.":"Aún no hay publicaciones.","🗳️ Voto registrado.":"🗳️ Voto registrado."});
+/* I18N-CONTAJOGO */
+Object.assign(I18N_EN, {"🎮 Conta do jogo":"🎮 Game account","Conectado como":"Signed in as",". É a conta da tela de entrada (ranqueado, caixa e grupos).":". This is the account from the start screen (ranked, inbox and groups).","🔁 Sair e entrar em outra conta":"🔁 Sign out and use another account","Você não está conectado.":"You are not signed in.","Sair desta conta e entrar em outra? O progresso deste aparelho continua aqui.":"Sign out and use another account? This device's progress stays here.","🔁 Trocar":"🔁 Switch"});
+Object.assign(I18N_ES, {"🎮 Conta do jogo":"🎮 Cuenta del juego","Conectado como":"Conectado como",". É a conta da tela de entrada (ranqueado, caixa e grupos).":". Es la cuenta de la pantalla de entrada (clasificatoria, buzón y grupos).","🔁 Sair e entrar em outra conta":"🔁 Salir y entrar en otra cuenta","Você não está conectado.":"No has iniciado sesión.","Sair desta conta e entrar em outra? O progresso deste aparelho continua aqui.":"¿Salir y entrar en otra cuenta? El progreso de este dispositivo se queda aquí.","🔁 Trocar":"🔁 Cambiar"});
 
 
 
@@ -14604,7 +14584,7 @@ const rhLe = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k) || "n
 const rhGrava = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const rhApiOn = () => !!RH_API_BASE;
 let RH_SESS = rhLe(RH_SESS_KEY, null), RH_AVISO = "";
-function rhSessao(x){ RH_SESS = x; if(x && !x.convidado) rhGrava(RH_SESS_KEY, x); else { try{ localStorage.removeItem(RH_SESS_KEY); }catch(e){} } }
+function rhSessao(x){ if((x && x.usuario) !== (RH_SESS && RH_SESS.usuario)){ try{ CX.meus = []; }catch(e){} } RH_SESS = x; if(x && !x.convidado) rhGrava(RH_SESS_KEY, x); else { try{ localStorage.removeItem(RH_SESS_KEY); }catch(e){} } }
 const rhLogado = () => !!(RH_SESS && !RH_SESS.convidado && RH_SESS.usuario);
 const rhAdmin = () => rhLogado() && RH_SESS.papel === "admin";
 const rhEspera = ms => new Promise(r => setTimeout(r, ms));
@@ -14664,6 +14644,7 @@ function rhLoginFecha(){
   setTimeout(() => {
     el.classList.remove("on", "saindo"); el.innerHTML = ""; RH_LOGIN_FR = null; document.documentElement.style.overflow = "";
     const o = $("ranq"); if(o && !o.hidden) rhRanqAbre();
+    const aj = $("ajustes"); if(aj && !aj.hidden) mostrarAjustes();
   }, 450);
 }
 async function rhAutentica(qual, u, p){
@@ -14675,7 +14656,7 @@ async function rhAutentica(qual, u, p){
     if(!r.ok) return {ok: false, msg: r.erro};
     rhSessao({usuario: r.dados.usuario || u, token: r.dados.token, papel: r.dados.papel === "admin" ? "admin" : "jogador"});
   } else {
-    rhSessao({usuario: u, token: "", papel: /[?&]admin=1\b/.test(location.search) ? "admin" : "jogador", teste: true});   // prévia offline: nenhum poder real; admin de verdade só vem do servidor
+    rhSessao({usuario: u, token: "", papel: "jogador", teste: true});   // prévia offline: nenhum poder real; admin de verdade só vem do servidor
   }
   return {ok: true, msg: qual === "criar" ? "Herói invocado! Entrando na Arena…" : "Bem-vindo, " + u + "! Entrando na Arena…"};
 }
@@ -14702,7 +14683,9 @@ document.addEventListener("click", e => {
   const a = b.dataset.rh;
   if(a === "ranq") rhRanqAbre(); else if(a === "ranking") rhRankingAbre(b.dataset.aba); else if(a === "grupos") rhGruposAbre(b.dataset.sub, b.dataset.id);
   else if(a === "modos") irModos(); else if(a === "buscar") rhFilaAbre(); else if(a === "login") rhLoginMostra(); else if(a === "sair") rhSair();
+  else if(a === "trocar") ajDialogo("Sair desta conta e entrar em outra? O progresso deste aparelho continua aqui.", "🔁 Trocar", rhSair);
   else if(a === "admin") rhAdminAbre(b.dataset.sub);
+  else if(a === "mural") mrAbre(true);
   else if(a === "admban") rhAdminBanir(b.dataset.u, b.dataset.b === "1");
   else if(a === "admbusca") rhAdminAbre("jogadores", ($("admQ") || {}).value);
   else if(a === "admfichas") rhAdminFichas();
@@ -14731,7 +14714,6 @@ function rhRanqAbre(semSync){
     ${RH_AVISO ? `<div class="rnkAviso">📢 ${esc(RH_AVISO)}</div>` : ""}
     <div class="card"><b>Últimas partidas</b>${hist}</div>
     <div class="card"><b>Como funciona</b><div class="sub" style="margin:4px 0 0">O servidor acha um adversário perto da sua patente. A luta é 1 contra 1 e vale PR: vencer um rival mais forte rende mais. No fim da temporada os pontos caem pela metade.</div></div>
-    ${rhAdmin() ? `<div class="card"><b>🛡️ Painel Admin</b><div class="sub" style="margin:4px 0 8px">Ler a caixa de entrada e a aprovação do jogo, gerenciar jogadores, banir, ajustar a temporada e enviar fichas ou avisos.</div><div class="row"><button data-rh="admin" data-sub="caixa">📬 Caixa</button><button data-rh="admin" data-sub="jogadores">👤 Jogadores</button><button data-rh="admin" data-sub="fichas">💰 Fichas</button><button data-rh="admin" data-sub="avisos">📢 Avisos</button><button data-rh="admin" data-sub="temporada">📅 Temporada</button></div></div>` : ""}
     <div class="row" style="margin-bottom:24px"><button data-rh="modos">⬅️ Voltar</button></div>`;
   window.scrollTo({top: 0});
   if(!semSync) rhRanqSync().then(ok => { if(ok && !$("ranq").hidden && !$("ranq").querySelector(".admForm")) rhRanqAbre(true); });
@@ -14976,16 +14958,26 @@ async function rhGrupoColeta(id){
   rhGruposAbre("ver", id, true);
 }
 /* ---- painel do administrador (o servidor confere o papel em toda rota /api/admin) ---- */
-async function rhAdminAbre(sub, q){
-  if(!rhAdmin()) return;
-  if(!rhApiOn()){ toast("🛡️ O painel funciona quando o servidor estiver ligado."); return; }
-  sub = sub || "caixa";
-  ver("home", "ranq");
-  const abas = [["caixa", "📬 Caixa"], ["jogadores", "👤 Jogadores"], ["fichas", "💰 Fichas"], ["avisos", "📢 Avisos"], ["temporada", "📅 Temporada"]];
-  const nav = `<div class="tabs">${abas.map(([k, n]) => `<button data-rh="admin" data-sub="${k}" class="${k === sub ? "on" : ""}">${n}</button>`).join("")}</div>`;
-  const volta = `<div class="row" style="margin-bottom:24px"><button data-rh="ranq">⬅️ Voltar</button></div>`;
+function rhAdminAbre(sub, q){
+  if(!rhAdmin()) return Promise.resolve();
+  ADM.aba = sub || "painel"; ADM.q = q || ""; ADM.vez++; mostrarAjustes("adm");
+  return admCarrega();
+}
+async function rhAdminCorpo(sub, q){
+  if(!rhApiOn()) return `<div class="rnkAviso">🛡️ Estas funções precisam do servidor ligado.</div>`;
   let corpo = "";
-  if(sub === "caixa") corpo = await cxAdminCorpo();
+  if(sub === "painel"){
+    const r = await RH_NET.req("GET", "/api/admin/painel");
+    if(!r.ok) corpo = `<div class="rnkAviso">⚠️ ${esc(r.status === 404 ? "O servidor ainda não foi atualizado com o painel." : r.erro)}</div>`;
+    else {
+      const d = r.dados, t = (v, rot) => `<button type="button"><b>${v}</b><span>${rot}</span></button>`;
+      corpo = `<div class="card"><h3>🟢 Jogadores</h3><div class="cxTiles">${t(d.online, "online agora") + t(d.ativos24h, "ativos em 24 h") + t(d.ativos7d, "ativos em 7 dias") + t(d.contas, "contas no total") + t(d.novas7d, "contas novas em 7 dias") + t(d.banidos, "suspensos")}</div>
+        <p class="desc" style="margin-top:8px">Online = abriu o jogo conectado nos últimos 5 minutos.</p></div>
+        <div class="card"><h3>📈 Jogo</h3><div class="cxTiles">${t(d.partidas24h, "partidas em 24 h") + t(d.partidas7d, "partidas em 7 dias") + t(d.grupos, "grupos") + t(d.mensagensNovas, "mensagens sem ler") + t(d.aprovacao == null ? "—" : d.aprovacao + "%", "aprovação")}</div></div>
+        <div class="row"><button type="button" data-rh="admin" data-sub="painel">🔄 Atualizar</button></div>`;
+    }
+  }
+  else if(sub === "caixa") corpo = await cxAdminCorpo();
   else if(sub === "jogadores"){
     const r = await RH_NET.req("GET", "/api/admin/jogadores?limite=50" + (q ? "&q=" + encodeURIComponent(q) : ""));
     corpo = r.ok ? `<div class="card admForm"><label for="admQ">Buscar jogador</label><input id="admQ" maxlength="20" value="${esc(q || "")}"><div class="row" style="margin-top:8px"><button data-rh="admbusca">🔎 Buscar</button></div></div>`
@@ -14994,12 +14986,12 @@ async function rhAdminAbre(sub, q){
   } else if(sub === "fichas"){
     corpo = `<div class="card admForm grpForm"><label for="admU">Jogador</label><input id="admU" maxlength="20"><label for="admN">Fichas (1 a 10000)</label><input id="admN" type="number" min="1" max="10000" value="100"><div class="row" style="margin-top:8px"><button class="primary" data-rh="admfichas">💰 Enviar fichas</button></div><small class="muted">O jogador recebe da próxima vez que abrir o Ranqueado.</small></div>`;
   } else if(sub === "avisos"){
-    corpo = `<div class="card admForm grpForm"><label for="admT">Aviso para todos (até 200 caracteres)</label><input id="admT" maxlength="200" value="${esc(RH_AVISO)}"><div class="row" style="margin-top:8px"><button class="primary" data-rh="admaviso">📢 Publicar</button><button data-rh="admaviso" data-limpar="1">Limpar</button></div></div>`;
+    corpo = `<div class="card admForm grpForm"><label for="admT">Aviso para todos (até 200 caracteres)</label><input id="admT" maxlength="200" value="${esc(RH_AVISO)}"><div class="row" style="margin-top:8px"><button class="primary" data-rh="admaviso">📢 Publicar</button><button data-rh="admaviso" data-limpar="1">Limpar</button></div></div>`
+      + `<div class="card"><h3>📢 Quadro de avisos</h3><p class="desc">Publicar novidades, ideias e votações para os jogadores.</p><div class="row"><button type="button" class="primary" data-rh="mural">✏️ Nova publicação</button></div></div>`;
   } else {
     corpo = `<div class="card admForm"><b>Encerrar a temporada agora</b><div class="sub" style="margin:4px 0 8px">Começa uma temporada nova: o PR de todos cai pela metade e vitórias e derrotas zeram. Não dá para desfazer.</div><div class="row"><button class="primary" data-rh="admtemp">📅 Encerrar temporada</button></div></div>`;
   }
-  $("ranq").innerHTML = `<h2>🛡️ Painel Admin</h2>${nav}${corpo}${volta}`;
-  window.scrollTo({top: 0});
+  return corpo;
 }
 async function rhAdminBanir(u, ban){
   const r = await RH_NET.req("POST", "/api/admin/banir", {usuario: u, banir: ban});
@@ -15029,13 +15021,16 @@ function rhTempoTick(){
   registrar("min", 1); coletarDesafios(); salvarTudo(); return true;
 }
 setInterval(rhTempoTick, 60000);
+/* ---- presença: confere o papel no servidor e conta quem está online ---- */
+setTimeout(() => { rhRanqSync(); }, 1500);
+setInterval(() => { if(!document.hidden && rhApiOn() && rhLogado() && RH_SESS.token) RH_NET.req("GET", "/api/eu"); }, 120000);
 /* ---- entrada: pede login ao abrir o jogo (pulado em testes automáticos e com ?semlogin) ---- */
 if(!navigator.webdriver && !/[?&]semlogin\b/.test(location.search)) rhLoginMostra({intro: true});   // abertura + login (a abertura toca em todo início e dá para pular)
 /* RNK-FIM */
 /* CAIXA-INICIO */
 /* ---------- Caixa de entrada: sugestões, bugs, elogios e críticas dos jogadores ----------
    Jogador: Ajustes > 📬 Caixa (escolhe o tipo, dá uma nota de 1 a 5 estrelas, escreve e vê as respostas do dono).
-   Conta mestre (papel "admin", que só o servidor concede): Painel Admin > 📬 Caixa (aprovação, notas, mensagens com filtro, resposta e marca de insulto).
+   Conta mestre (papel "admin", que só o servidor concede): Ajustes > 🛡️ ADM > 📬 Caixa (aprovação, notas, mensagens com filtro, resposta e marca de insulto).
    Sem servidor ou sem rede, a mensagem fica numa fila neste aparelho e sai sozinha quando o servidor responder.
    Contrato da API: docs/servidor-ranqueado.md, seção "Caixa de entrada". Fonte deste bloco: design/adm/caixa_feedback_bloco.js (aplicado por aplica_caixa_feedback.js). */
 const CX_FILA_KEY = "rh_caixa_fila_v1", CX_MAX = 1000, CX_MIN = 3;
@@ -15133,10 +15128,9 @@ function cxPainel(){
       <div class="row"><button type="button" class="primary" id="cxEnviar" data-cx="enviar">📨 Enviar</button></div>
       <p class="desc" id="cxMsg" role="status">${esc(CX.msg)}</p>`
     : `<p class="desc">Entre na conta para enviar mensagens.</p><div class="row"><button type="button" data-rh="login">🔑 Entrar na conta</button></div>`;
-  const mestre = rhAdmin() ? `<div class="card"><h3>🛡️ Conta mestre</h3><p class="desc">Você é o administrador: veja a aprovação do jogo e todas as mensagens no painel.</p><div class="row"><button type="button" class="primary" data-rh="admin" data-sub="caixa">📬 Abrir a caixa de entrada</button></div></div>` : "";
   setTimeout(cxCarregaMeus, 0);
   return `<div class="card cxForm"><h3>📬 Caixa de sugestões</h3><p class="desc">Conte o que você achou do jogo: sugestões, bugs, elogios ou críticas. O dono do jogo lê tudo e pode responder aqui mesmo.</p>${form}</div>
-    ${mestre}<h3>Minhas mensagens</h3><div id="cxMeus">${cxMeusHtml()}</div>`;
+    <h3>Minhas mensagens</h3><div id="cxMeus">${cxMeusHtml()}</div>`;
 }
 (() => { const i = AJ_ABAS.findIndex(a => a[0] === "sobre"); AJ_ABAS.splice(i < 0 ? AJ_ABAS.length : i, 0, ["caixa", "📬 Caixa"]); AJ_PAINEIS.caixa = cxPainel; })();
 
@@ -15218,6 +15212,93 @@ document.addEventListener("change", e => {
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target && e.target.id === "cxaQ"){ e.preventDefault(); cxAdminLeFiltros(); cxAdminRecarrega(); } });
 setInterval(() => { cxEsvazia().catch(() => {}); }, 300000);   // a fila é tentada de novo a cada 5 minutos
 /* CAIXA-FIM */
+/* MURAL-INICIO */
+/* ---------- Quadro de avisos e versão ----------
+   VERSÃO (regra do dono): a cada mudança publicada, acrescente uma entrada no TOPO de NOTAS.
+   Mudança pequena (texto, fonte, ajuste, correção): 1.0 → 1.0.1. Mudança grande (modo, tela, sistema novo): 1.0.1 → 1.1.
+   O número do topo é a versão mostrada no jogo e o versionName do Android (android/app/build.gradle lê daqui). Ao sair da beta, trocar o "Beta " de APP_VERSAO.
+   Publicações, votações e comentários vêm do servidor (rotas /api/mural); só a conta administradora publica. */
+const MR_TIPOS = [["novidade", "📢 Aviso"], ["versao", "🆕 Atualização"], ["ideia", "💭 Ideia"], ["votacao", "🗳️ Votação"]];
+const MR_FILTROS = [["tudo", "Tudo"], ["mudou", "🆕 O que mudou"], ["opinar", "🗳️ Opinar e votar"]];
+const MR_KEY = "rh_mural_v1", MR_VISTO = "rh_mural_visto_v1";
+let MR = {filtro: "tudo", itens: rhLe(MR_KEY, []), erro: "", novo: false, rascunho: {}};
+const mrData = t => new Date(t).toLocaleDateString();
+const mrMarca = () => NOTAS[0].v + "|" + ((MR.itens[0] || {}).id || "");
+function mrPonto(){ const b = $("btnMural"); if(b) b.classList.toggle("novo", rhLe(MR_VISTO, "") !== mrMarca()); }
+async function mrCarrega(){
+  if(!rhApiOn()) return;
+  const r = await RH_NET.req("GET", "/api/mural");
+  if(r.ok){ MR.itens = r.dados.itens || []; MR.erro = ""; rhGrava(MR_KEY, MR.itens); }
+  else MR.erro = r.status === 404 ? "" : r.erro;
+}
+function mrPost(p){
+  const total = p.votos.reduce((a, b) => a + b, 0), adm = rhAdmin();
+  const ops = p.opcoes.map((o, i) => { const pct = total ? Math.round(100 * p.votos[i] / total) : 0; return `<button type="button" class="mrOp${p.meuVoto === i ? " on" : ""}" data-mr="voto" data-id="${p.id}" data-o="${i}" aria-pressed="${p.meuVoto === i}"><i style="width:${pct}%"></i><span data-noi18n>${esc(o)}</span><b data-noi18n>${pct}% · ${p.votos[i]}</b></button>`; }).join("");
+  const coms = p.comentarios.map(c => `<div class="mrCom" data-noi18n><b>${esc(c.usuario)}</b> ${esc(c.texto)}${adm ? ` <button type="button" data-mr="apagacom" data-id="${p.id}" data-c="${c.id}" aria-label="Apagar comentário">🗑️</button>` : ""}</div>`).join("");
+  return `<div class="card mrPost"><div class="mrCab"><span>${(MR_TIPOS.find(t => t[0] === p.tipo) || MR_TIPOS[0])[1]}</span><small data-noi18n>${p.versao ? "Beta " + esc(p.versao) + " · " : ""}${mrData(p.criadoEm)}</small></div>
+    <h3 data-noi18n>${esc(p.titulo)}</h3>${p.texto ? `<p class="mrTxt" data-noi18n>${esc(p.texto)}</p>` : ""}${ops}
+    <details data-mrd="${p.id}"${MR.aberto === p.id ? " open" : ""}><summary>💬 Opiniões (${p.comentarios.length})</summary>${coms}
+      ${rhLogado() ? `<textarea id="mrc-${p.id}" maxlength="300" rows="2" aria-label="Sua opinião" placeholder="Escreva aqui…"></textarea><div class="row"><button type="button" data-mr="comenta" data-id="${p.id}">📨 Enviar</button></div>` : `<p class="desc">Entre na conta para votar e opinar.</p>`}</details>
+    ${adm ? `<div class="row"><button type="button" data-mr="apaga" data-id="${p.id}">🗑️ Apagar publicação</button></div>` : ""}</div>`;
+}
+function mrForm(){
+  const d = MR.rascunho, campo = (id, rot, extra) => `<label class="ajl"><span>${rot}</span><input id="${id}" value="${esc(d[id] || "")}" ${extra}></label>`;
+  return `<details class="card admForm" id="mrNovo"${MR.novo ? " open" : ""}><summary>✏️ Nova publicação (só você vê)</summary>
+    <label class="ajl"><span>Tipo</span><select id="mrTipo">${MR_TIPOS.map(([k, n]) => `<option value="${k}"${d.mrTipo === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+    ${campo("mrTitulo", "Título", 'maxlength="80"')}<label class="ajl"><span>Texto</span><textarea id="mrTexto" maxlength="2000" rows="5">${esc(d.mrTexto || "")}</textarea></label>
+    ${campo("mrVersao", "Versão (opcional)", 'maxlength="20" placeholder="' + NOTAS[0].v + '"')}
+    <label class="ajl"><span>Opções da votação (uma por linha, só para votação)</span><textarea id="mrOpcoes" rows="3">${esc(d.mrOpcoes || "")}</textarea></label>
+    <div class="row"><button type="button" class="primary" data-mr="publica">📢 Publicar</button></div></details>`;
+}
+function mrDesenha(){
+  const el = $("mural"); if(!el || el.hidden) return;
+  const chips = MR_FILTROS.map(([k, n]) => `<button type="button" data-mr="filtro" data-v="${k}" class="${MR.filtro === k ? "on" : ""}" aria-pressed="${MR.filtro === k}">${n}</button>`).join("");
+  const posts = MR.itens.filter(p => MR.filtro === "tudo" || (MR.filtro === "mudou" ? p.tipo === "versao" : p.tipo === "ideia" || p.tipo === "votacao"));
+  const notas = MR.filtro === "opinar" ? "" : NOTAS.map(n => `<div class="card mrPost"><div class="mrCab"><span>🆕 Atualização</span><small data-noi18n>${n.data}</small></div><h3 data-noi18n>Beta ${n.v}</h3><ul data-noi18n>${n.itens.map(i => `<li>${i}</li>`).join("")}</ul></div>`).join("");
+  const aviso = !rhApiOn() ? `<div class="rnkAviso">Publicações e votações precisam do servidor ligado.</div>` : MR.erro ? `<div class="rnkAviso">⚠️ ${esc(MR.erro)}</div>` : "";
+  el.innerHTML = `<h2>📢 Quadro de avisos</h2><p class="desc">Versão atual: <b data-noi18n>${APP_VERSAO}</b></p><div class="tabs">${chips}</div>${rhAdmin() ? mrForm() : ""}${aviso}
+    ${posts.map(mrPost).join("")}${notas}${!posts.length && !notas ? `<p class="desc">Nenhuma publicação ainda.</p>` : ""}
+    <div class="row" style="margin-bottom:24px"><button type="button" data-mr="volta">⬅️ Voltar</button></div>`;
+}
+async function mrAbre(novo){
+  if(emBatalha){ toast("Termine a luta atual primeiro."); return; }
+  MR.novo = !!novo; ver("home", "mural"); mrDesenha(); window.scrollTo({top: 0});
+  await mrCarrega(); rhGrava(MR_VISTO, mrMarca()); mrPonto(); mrDesenha();
+}
+function mrGuardaRascunho(){ if(!$("mrTitulo")) return; ["mrTipo", "mrTitulo", "mrTexto", "mrVersao", "mrOpcoes"].forEach(id => MR.rascunho[id] = $(id).value); MR.novo = $("mrNovo").open; }
+async function mrEnvia(caminho, corpo, aviso){
+  mrGuardaRascunho();
+  const r = await RH_NET.req("POST", caminho, corpo);
+  if(!r.ok){ toast("⚠️ " + r.erro); return false; }
+  if(aviso) toast(aviso);
+  await mrCarrega(); mrDesenha(); return true;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-mr]"); if(!b) return;
+  const a = b.dataset.mr, id = encodeURIComponent(b.dataset.id || "");
+  if(a === "volta"){ ver("home"); window.scrollTo({top: 0}); }
+  else if(a === "filtro"){ mrGuardaRascunho(); MR.filtro = b.dataset.v; mrDesenha(); }
+  else if(a === "voto"){ if(!rhLogado()){ toast("Entre na conta para votar e opinar."); return; } mrEnvia(`/api/mural/${id}/voto`, {opcao: +b.dataset.o}, "🗳️ Voto registrado."); }
+  else if(a === "comenta"){ MR.aberto = b.dataset.id; const t = $("mrc-" + b.dataset.id); mrEnvia(`/api/mural/${id}/comentario`, {texto: t ? t.value : ""}, "📨 Enviada!"); }
+  else if(a === "publica"){
+    mrGuardaRascunho(); const d = MR.rascunho;
+    if(await mrEnvia("/api/admin/mural", {tipo: d.mrTipo, titulo: d.mrTitulo, texto: d.mrTexto, versao: d.mrVersao, opcoes: d.mrOpcoes.split("\n").map(s => s.trim()).filter(Boolean)}, "📢 Publicado.")){ MR.rascunho = {}; MR.novo = false; mrDesenha(); }
+  }
+  else if(a === "apaga") ajDialogo("Apagar esta publicação com os votos e opiniões? Não dá para desfazer.", "🗑️ Apagar", () => mrEnvia(`/api/admin/mural/${id}/apagar`, {}, "Publicação apagada."));
+  else if(a === "apagacom"){ MR.aberto = b.dataset.id; mrEnvia(`/api/admin/mural/${id}/comentario/${encodeURIComponent(b.dataset.c)}/apagar`, {}, "Comentário apagado."); }
+});
+(() => {
+  const st = document.createElement("style");
+  st.textContent = "#btnMural{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:6px 0;font-size:13px}#btnMural b{font-size:12px;opacity:.85}#btnMural.novo::after{content:'';position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff4d5e}.mrCab{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.85}" +
+    ".mrTxt{white-space:pre-wrap;overflow-wrap:anywhere}.mrPost ul{padding-left:18px;margin:6px 0}.mrOp{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:8px;width:100%;margin:6px 0;text-align:left}.mrOp i{position:absolute;left:0;top:0;bottom:0;background:#ffffff26}.mrOp span,.mrOp b{position:relative}" +
+    ".mrOp.on{outline:3px solid #ffd93d}.mrCom{margin:6px 0;overflow-wrap:anywhere}.mrPost textarea,#mrNovo textarea,#mrNovo input,#mrNovo select{width:100%}.mrPost summary,#mrNovo summary{cursor:pointer;padding:8px 0}";
+  document.head.appendChild(st);
+  $("btnMural").querySelector("b").textContent = APP_VERSAO.toUpperCase();
+  $("btnMural").onclick = () => mrAbre();
+  mrPonto();
+  setTimeout(() => { mrCarrega().then(mrPonto); }, 1800);
+})();
+/* MURAL-FIM */
 </script>
 
 </html>
