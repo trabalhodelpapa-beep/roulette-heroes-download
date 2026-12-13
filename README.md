@@ -1,11 +1,19 @@
 # Roulette Heroes
 
-Gire a roleta, crie o seu herói e lute por turnos. Jogo grátis para Android (7.0 ou mais novo) e Windows 10 ou 11 (64 bits).
+Gire a roleta, crie o seu herói e lute por turnos. Jogo grátis para Android (7.0 ou mais novo) Windows 10 ou 11 (64 bits) e iPhone (iOS 16.4 ou mais novo), pelo navegador.
 
 ## Baixar
 
 - [**Android: APK (Build 104)**](https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/download/v104/RouletteHeroes-v104.apk)
 - [**Windows: instalador (.exe)**](https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/download/v104/RouletteHeroes-Setup-1.0.104.exe)
+- [**iPhone (e qualquer navegador): jogar pela web**](https://trabalhodelpapa-beep.github.io/roulette-heroes-download/)
+
+## Como instalar no iPhone
+
+1. Abra o [link da versão web](https://trabalhodelpapa-beep.github.io/roulette-heroes-download/) no **Safari**.
+2. Toque em **Compartilhar** (o quadrado com a seta para cima).
+3. Toque em **Adicionar à Tela de Início** e em **Adicionar**.
+4. Abra o jogo pelo ícone novo e entre com a sua conta, ou crie uma. Precisa de internet.
 
 ## Como instalar no Windows
 
