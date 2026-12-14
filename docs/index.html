@@ -11364,7 +11364,9 @@ function hudBatalhaUI(){
    teclas, interface), presets (rh_hud_presets_v1, até 20, com "Última configuração (não salva)" e Desfazer, exportar e
    importar JSON com versão), áudio (rh_audio_v1), gráficos, jogabilidade, idioma, dados do save e sobre.
    "Redefinir para o padrão" usa HUD_PADRAO (imutável) e nunca apaga presets. */
-const NOTAS = [{v: "1.0", data: "13/12/2026", itens: [
+const NOTAS = [{v: "1.0.1", data: "14/12/2026", itens: [
+  "Aviso de versão nova nos apps de Android e Windows, com botão Atualizar."]},
+ {v: "1.0", data: "13/12/2026", itens: [
   "Quadro de avisos: novidades, ideias, votações e opiniões (botão 📢 no topo).",
   "Versão Beta numerada: cada mudança sobe o número.",
   "Ajustes > Conta: dá para sair e entrar em outra conta.",
@@ -15299,6 +15301,29 @@ document.addEventListener("click", async e => {
   setTimeout(() => { mrCarrega().then(mrPonto); }, 1800);
 })();
 /* MURAL-FIM */
+/* ---- versão nova: só nos apps instalados (Android e Windows); a web já atualiza sozinha.
+   O web-app/gerar.js publica versao.json com o número do topo de NOTAS, então publicar a web por último avisa os apps. ---- */
+const RH_VERSAO_URL = "https://trabalhodelpapa-beep.github.io/roulette-heroes-download/versao.json";
+const RH_BAIXAR_URL = "https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/latest";
+function rhVersaoMaior(a, b){
+  const x = String(a).split("."), y = String(b).split(".");
+  for(let i = 0; i < Math.max(x.length, y.length); i++){ const d = (+x[i] || 0) - (+y[i] || 0); if(d) return d > 0; }
+  return false;
+}
+async function rhVersaoNova(){
+  const dev = window.RH_VERSAO_URL_DEV;
+  const app = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /Electron/.test(navigator.userAgent);
+  if(!dev && !app) return;
+  try{
+    const r = await fetch((dev || RH_VERSAO_URL) + "?t=" + Date.now(), {cache: "no-store"});
+    const v = r.ok ? String((await r.json()).v || "") : "";
+    if(/^\d+(\.\d+){0,3}$/.test(v) && rhVersaoMaior(v, NOTAS[0].v)){
+      ajDialogo(`🆕 Saiu a versão Beta ${v}. Baixe e instale por cima, sem desinstalar, para não perder o progresso.`, "⬇️ Atualizar", () => window.open(RH_BAIXAR_URL, "_blank"));
+      $("ajDlg").style.zIndex = "2147483647";   // acima da abertura e do login obrigatório
+    }
+  }catch(e){ /* sem internet: o jogo segue normal */ }
+}
+setTimeout(rhVersaoNova, 2500);
 </script>
 
 </html>
