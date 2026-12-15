@@ -4,8 +4,8 @@ Gire a roleta, crie o seu herói e lute por turnos. Jogo grátis para Android (7
 
 ## Baixar
 
-- [**Android: APK (Beta 1.1.1, Build 111)**](https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/download/v111/RouletteHeroes-v111.apk)
-- [**Windows: instalador (.exe)**](https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/download/v111/RouletteHeroes-Setup-1.1.111.exe)
+- [**Android: APK (Beta 1.1.2, Build 112)**](https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/download/v112/RouletteHeroes-v112.apk)
+- [**Windows: instalador (.exe)**](https://github.com/trabalhodelpapa-beep/roulette-heroes-download/releases/download/v112/RouletteHeroes-Setup-1.1.112.exe)
 - [**iPhone (e qualquer navegador): jogar pela web**](https://trabalhodelpapa-beep.github.io/roulette-heroes-download/)
 
 ## Como instalar no iPhone
@@ -43,6 +43,6 @@ Dentro do jogo: **Ajustes › Caixa**. O dono lê as mensagens e pode responder 
 
 O servidor guarda o nome de usuário, a senha em forma embaralhada (nunca o texto), o progresso no modo ranqueado e as mensagens que você enviar.
 
-SHA-256 do instalador de Windows: `0ca3afce63004be8c41056d5c2f586a412b6de13d94c5d7e31d2c4094bd1fd50`
+SHA-256 do instalador de Windows: `cf04af56a2ee51d6e8114b1d952f7f00ad561db4d7da193c25341c423b0740eb`
 
-SHA-256 do APK: `81c781851eac4da5dfecf7b0045511f8f89a69f05c3b77840eec4e89db38b342`
+SHA-256 do APK: `70a35be2f78bac6d8813f68811c1fcfc080e106820c78e6f5a2a0d3b797202a4`
