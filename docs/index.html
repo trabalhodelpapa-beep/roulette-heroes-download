@@ -10910,7 +10910,8 @@ function fundoSalva(){ try{ localStorage.setItem(FUNDO_KEY, JSON.stringify(FUNDO
 function fundoDe(tab){ const id = FUNDO_CFG.modo === "unico" ? FUNDO_CFG.unico : FUNDO_CFG.aba[tab]; return RH_FUNDOS.find(f => f.id === id) || RH_FUNDOS[0]; }
 function fundoAplica(ativas, tabForcada){   // ativas: seções visíveis (como em ver()); tabForcada: pré-visualiza o fundo de uma aba (nos Ajustes)
   const b = document.body, el = $("fundoTela"); if(!el) return;
-  const sec = (ativas || []).find(x => FUNDO_SECAO[x]);
+  // "home" vem sempre primeiro em ver("home", tela): a tela de verdade (lista, índice, loja...) manda no fundo; sem herói, a ficha é o Início
+  const lista = (ativas || []).filter(x => FUNDO_SECAO[x] && !(x === "sheet" && !meu)), sec = lista.find(x => x !== "home" && x !== "sheet" && x !== "preview") || lista[0];
   if(!sec || b.classList.contains("bt")){ b.classList.remove("fdOn"); try{ window.fundoPxPara && fundoPxPara(); }catch(e){} return; }
   const f = fundoDe(tabForcada || FUNDO_SECAO[sec]), bi = f.bioma && BIOMAS.find(x => x.id === f.bioma), img = RH_FUNDO_IMG[f.id];
   const chave = f.id + "|" + (img ? 1 : 0);
