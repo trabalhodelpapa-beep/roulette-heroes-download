@@ -46,3 +46,8 @@ O servidor guarda o nome de usuário, a senha em forma embaralhada (nunca o text
 SHA-256 do instalador de Windows: `cf04af56a2ee51d6e8114b1d952f7f00ad561db4d7da193c25341c423b0740eb`
 
 SHA-256 do APK: `70a35be2f78bac6d8813f68811c1fcfc080e106820c78e6f5a2a0d3b797202a4`
+
+## Privacidade
+
+- [Política de privacidade](https://trabalhodelpapa-beep.github.io/roulette-heroes-download/privacidade.html)
+- [Excluir a minha conta](https://trabalhodelpapa-beep.github.io/roulette-heroes-download/excluir-conta.html)

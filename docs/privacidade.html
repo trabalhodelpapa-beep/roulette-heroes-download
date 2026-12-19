@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1440">
+<title>Política de privacidade — Roulette Heroes</title>
+<meta name="description" content="Quais dados o Roulette Heroes coleta, onde ficam guardados, por quanto tempo e como excluir a sua conta.">
+<link rel="icon" href="icone-192.png">
+<style>
+:root{--bg:#1a1440;--painel:#241a52;--borda:#3b2d7a;--texto:#eef0ff;--suave:#b8bfe0;--ouro:#ffd23f;--link:#7fd4ff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#1a1440,#141633 60%);color:var(--texto);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+h1{font-size:1.7rem;margin:.2em 0 .1em;color:var(--ouro)}
+h2{font-size:1.2rem;margin:1.8em 0 .4em;color:var(--ouro)}
+p,li{color:var(--texto)}
+.suave{color:var(--suave);font-size:.92rem}
+a{color:var(--link)}
+table{width:100%;border-collapse:collapse;margin:.6em 0;font-size:.94rem}
+th,td{border:1px solid var(--borda);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--painel)}
+.caixa{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:14px 16px;margin:1em 0}
+nav a{margin-right:14px}
+@media(max-width:560px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;border-bottom:1px solid var(--borda)}tr{margin-bottom:10px;border:1px solid var(--borda);border-radius:8px}}
+</style>
+</head>
+<body>
+<main>
+<nav class="suave"><a href="./">Jogar</a><a href="excluir-conta.html">Excluir minha conta</a></nav>
+<h1>Política de privacidade</h1>
+<p class="suave">Roulette Heroes (pacote Android <code>com.roletarpg.app</code>, versão para Windows e versão web). Última atualização: 19 de dezembro de 2026.</p>
+
+<p>O Roulette Heroes é um jogo de roleta e batalhas por turnos. Esta página explica, em linguagem simples, quais dados o jogo coleta, para que servem, onde ficam guardados, por quanto tempo e como você pode apagá-los. Ela vale para o app Android, o instalador de Windows e a versão jogada no navegador.</p>
+
+<div class="caixa"><b>Resumo:</b> o jogo não pede nome real, e-mail, telefone, localização, contatos, fotos, câmera nem microfone. Para jogar você cria um <b>usuário e uma senha</b>. Com essa conta o jogo guarda o seu ranking, grupos e mensagens. O progresso do herói fica no seu aparelho e, se você quiser, também numa conta de nuvem. Você pode <a href="excluir-conta.html">excluir a sua conta e os dados dela</a> a qualquer momento.</div>
+
+<h2>1. Quais dados são coletados</h2>
+<table>
+<thead><tr><th>Dado</th><th>Para que serve</th><th>Onde fica</th></tr></thead>
+<tbody>
+<tr><td><b>Usuário</b> (nome de jogador que você escolhe) e <b>senha</b>. A senha nunca é guardada: só uma impressão cifrada dela (scrypt) para conferir o login.</td><td>Criar e acessar a sua conta do jogo.</td><td>Servidor do jogo (item 2)</td></tr>
+<tr><td>Datas de criação da conta, do último login e da última vez em que você esteve online.</td><td>Segurança, painel de administração e contagem de jogadores ativos.</td><td>Servidor do jogo</td></tr>
+<tr><td>Dados de jogo ranqueado: pontos (PR), vitórias e derrotas por temporada, melhor PR, último herói usado, fichas pendentes, histórico das partidas e o herói enviado para a luta (nome, nível, poderes, equipamento).</td><td>Modo Ranqueado: achar adversário, calcular pontos e montar o ranking global, que mostra o seu usuário a outros jogadores.</td><td>Servidor do jogo</td></tr>
+<tr><td>Grupos de que você participa: nome do grupo, membros, progresso e recompensas.</td><td>Missões em grupo.</td><td>Servidor do jogo</td></tr>
+<tr><td>Mensagens da Caixa (tipo, nota, texto e versão do jogo) e votos e comentários no Mural.</td><td>Enviar sugestões, relatar bugs e participar das votações.</td><td>Servidor do jogo</td></tr>
+<tr><td><b>Endereço IP</b>, guardado de forma temporária e apenas como chave de contagem.</td><td>Limitar tentativas de login e criação de contas em excesso (proteção contra abuso). Expira sozinho em no máximo uma hora.</td><td>Servidor do jogo</td></tr>
+<tr><td>Conta de nuvem opcional: nome, senha (guardada só como impressão cifrada, bcrypt), o save do jogo inteiro e o código de sessão (guardado só como impressão).</td><td>Jogar em outro aparelho com o mesmo progresso.</td><td>Supabase, região São Paulo (item 2)</td></tr>
+<tr><td>Save do jogo, configurações, cópias de segurança automáticas e o código de login.</td><td>Guardar o seu progresso e o seu login no aparelho.</td><td>Só no seu aparelho (armazenamento local do app ou do navegador)</td></tr>
+<tr><td>Identificador de publicidade e dados técnicos do aparelho, tratados pelo Google AdMob quando você escolhe assistir a um anúncio (item 3).</td><td>Exibir anúncios recompensados opcionais.</td><td>Google</td></tr>
+</tbody>
+</table>
+<p>O jogo <b>não</b> coleta localização, contatos, fotos, arquivos, câmera, microfone nem dados de pagamento. A única permissão de sistema pedida no Android é acesso à internet. O jogo não usa ferramentas de análise de uso nem rastreadores de terceiros além do que está descrito neste texto.</p>
+
+<h2>2. Onde os dados ficam e quem os processa</h2>
+<ul>
+<li><b>Servidor do jogo:</b> funções hospedadas na <b>Vercel</b> (endereço <code>banalidas-servidor.vercel.app</code>) e banco de dados <b>MongoDB Atlas</b>. Ficam aqui a conta do jogo, o ranking, os grupos, a Caixa e o Mural.</li>
+<li><b>Conta de nuvem opcional:</b> banco <b>Supabase</b>, projeto na região de São Paulo (Brasil). Só é usada se você criar a conta de nuvem em Ajustes &gt; Conta.</li>
+<li><b>Este site e os downloads:</b> páginas e arquivos hospedados no <b>GitHub</b> (GitHub Pages e Releases). O GitHub pode registrar dados técnicos de acesso, como o endereço IP, segundo a política dele.</li>
+<li><b>Seu aparelho:</b> o save e as configurações ficam no armazenamento local. Se você desinstalar o app ou limpar os dados do navegador, esse conteúdo local é apagado.</li>
+</ul>
+<p>Esses provedores podem manter registros técnicos de funcionamento (por exemplo, registros de acesso da hospedagem) conforme as próprias políticas. A conexão com o servidor usa HTTPS.</p>
+
+<h2>3. Anúncios e compras</h2>
+<ul>
+<li><b>Anúncios:</b> o app Android usa o <b>Google AdMob</b> para oferecer anúncios <b>recompensados e opcionais</b> (por exemplo, assistir para ganhar energia ou uma ficha). Nunca há anúncio forçado. Ao exibir um anúncio, o Google pode coletar o identificador de publicidade do aparelho e dados técnicos para escolher e medir anúncios, conforme a <a href="https://policies.google.com/privacy" rel="noopener">Política de Privacidade do Google</a>. Você pode redefinir ou desativar o identificador de publicidade nas configurações do Android. O jogo não envia o seu usuário nem o seu save aos anunciantes.</li>
+<li><b>Compras:</b> a opção &ldquo;Remover anúncios&rdquo;, quando disponível, é processada pela <b>Google Play</b> (e por um serviço de validação de compras). O jogo não vê nem guarda dados de cartão ou de pagamento; recebe apenas a confirmação de que o direito foi comprado.</li>
+</ul>
+
+<h2>4. Por quanto tempo guardamos</h2>
+<ul>
+<li>A conta do jogo e os dados ligados a ela ficam guardados <b>enquanto a conta existir</b>. Quando você exclui a conta, eles são apagados (item 6).</li>
+<li>Contadores de segurança com o endereço IP expiram automaticamente em até uma hora.</li>
+<li>Os dados só no seu aparelho ficam lá até você apagar o save, limpar os dados ou desinstalar o app.</li>
+</ul>
+
+<h2>5. Com quem compartilhamos</h2>
+<p>Não vendemos dados. Outros jogadores veem o seu <b>usuário</b>, pontos (PR), patente e o herói enviado nas partidas ranqueadas, além do seu nome nos grupos e nos comentários do Mural. Os dados também são tratados pelos provedores de infraestrutura citados no item 2 e pelo Google (anúncios e compras), apenas para o funcionamento do jogo. Podemos divulgar dados se a lei exigir.</p>
+
+<h2>6. Como excluir a sua conta e os seus dados</h2>
+<p>Você pode excluir a conta de duas formas:</p>
+<ul>
+<li><b>Dentro do jogo:</b> Ajustes &gt; Conta &gt; <b>Excluir minha conta</b> (conta do jogo) e, se tiver, <b>Excluir conta da nuvem</b>.</li>
+<li><b>Pela web, sem precisar do app:</b> <a href="excluir-conta.html">página de exclusão de conta</a>, informando o usuário e a senha.</li>
+</ul>
+<p>A exclusão da conta do jogo apaga, no servidor: o usuário e a senha cifrada, o ranking e as pontuações, a fila e o histórico de partidas, as suas mensagens da Caixa, os seus votos e comentários no Mural e a sua participação em grupos (um grupo sem membros é removido). A exclusão da conta de nuvem apaga o nome, a senha cifrada, o save e as sessões. A exclusão é definitiva e não pode ser desfeita. Cópias de segurança dos provedores podem demorar um pouco para ser sobrescritas. O que está só no seu aparelho continua lá até você apagar.</p>
+<p>Se você esqueceu a senha, não conseguimos confirmar que a conta é sua; veja as opções na <a href="excluir-conta.html#sem-senha">página de exclusão</a>.</p>
+
+<h2>7. Seus direitos</h2>
+<p>Conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018), você pode pedir confirmação de que tratamos dados seus, acesso, correção, exclusão, informações sobre compartilhamento e a revogação de consentimentos. A exclusão você faz sozinho, como descrito acima. Para os demais pedidos, use os contatos do item 9.</p>
+
+<h2>8. Crianças</h2>
+<p>O jogo não é direcionado a crianças menores de 13 anos e não coleta de propósito dados de crianças dessa idade. Se você é responsável por uma criança que criou uma conta, peça a exclusão pelos canais deste texto.</p>
+
+<h2>9. Contato</h2>
+<p>Dúvidas ou pedidos sobre privacidade: abra um chamado em <a href="https://github.com/trabalhodelpapa-beep/roulette-heroes-download/issues" rel="noopener">github.com/trabalhodelpapa-beep/roulette-heroes-download/issues</a> (não coloque a sua senha no chamado) ou use a <b>Caixa</b> dentro do jogo (Ajustes &gt; Caixa).</p>
+
+<h2>10. Mudanças nesta política</h2>
+<p>Se o jogo mudar a forma de tratar dados, esta página será atualizada e a data no topo mudará.</p>
+</main>
+</body>
+</html>
