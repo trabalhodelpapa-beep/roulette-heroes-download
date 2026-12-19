@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1440">
+<title>Excluir conta — Roulette Heroes</title>
+<meta name="description" content="Como excluir a sua conta do Roulette Heroes e os dados dela, dentro do jogo ou por esta página.">
+<link rel="icon" href="icone-192.png">
+<style>
+:root{--bg:#1a1440;--painel:#241a52;--borda:#3b2d7a;--texto:#eef0ff;--suave:#b8bfe0;--ouro:#ffd23f;--link:#7fd4ff;--perigo:#ff5a3c}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#1a1440,#141633 60%);color:var(--texto);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 18px 64px}
+h1{font-size:1.7rem;margin:.2em 0 .1em;color:var(--ouro)}
+h2{font-size:1.2rem;margin:1.6em 0 .4em;color:var(--ouro)}
+.suave{color:var(--suave);font-size:.92rem}
+a{color:var(--link)}
+.caixa{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:14px 16px;margin:1em 0}
+label{display:block;margin:.7em 0 .2em;font-weight:600}
+input[type=text],input[type=password]{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--borda);background:#141633;color:var(--texto);font-size:1rem}
+.conf{display:flex;gap:8px;align-items:flex-start;margin:.9em 0;font-size:.95rem}
+.conf input{margin-top:.35em}
+button{margin-top:.6em;padding:12px 18px;border-radius:10px;border:0;background:var(--perigo);color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+button[disabled]{opacity:.55;cursor:default}
+.msg{margin-top:.8em;padding:10px 12px;border-radius:8px;display:none}
+.msg.ok{display:block;background:#12391f;border:1px solid #2f8f4e}
+.msg.erro{display:block;background:#40160f;border:1px solid var(--perigo)}
+nav a{margin-right:14px}
+</style>
+</head>
+<body>
+<main>
+<nav class="suave"><a href="./">Jogar</a><a href="privacidade.html">Política de privacidade</a></nav>
+<h1>Excluir conta</h1>
+<p class="suave">Roulette Heroes (<code>com.roletarpg.app</code>) — esta página serve para quem quer apagar a conta e os dados dela sem abrir o jogo.</p>
+
+<h2>Dentro do jogo</h2>
+<p>Abra <b>Ajustes &gt; Conta</b>. Para a conta do jogo, digite a senha e toque em <b>Excluir minha conta</b>. Se você também criou uma conta de nuvem, use <b>Excluir conta da nuvem</b>.</p>
+
+<h2>Por esta página</h2>
+<div class="caixa">
+<h3 style="margin-top:0">Conta do jogo (ranking, grupos, mensagens)</h3>
+<p>Apaga para sempre: o usuário e a senha cifrada, o ranking, a fila e o histórico de partidas, as mensagens da Caixa, os votos e comentários do Mural e a participação em grupos. <b>Não dá para desfazer.</b></p>
+<form id="f-jogo" autocomplete="off">
+<label for="u-jogo">Usuário</label><input id="u-jogo" type="text" maxlength="40" required autocapitalize="off">
+<label for="s-jogo">Senha</label><input id="s-jogo" type="password" maxlength="200" required>
+<label class="conf"><input id="c-jogo" type="checkbox" required><span>Entendo que a conta e os dados dela serão apagados para sempre.</span></label>
+<button id="b-jogo" type="submit">Excluir conta do jogo</button>
+<div id="m-jogo" class="msg" role="status"></div>
+</form>
+</div>
+
+<div class="caixa">
+<h3 style="margin-top:0">Conta de nuvem (progresso salvo na nuvem)</h3>
+<p>Só existe se você criou a conta de nuvem em Ajustes &gt; Conta. Apaga o nome, a senha cifrada e o save guardado na nuvem. O progresso que está no seu aparelho não é afetado.</p>
+<form id="f-nuvem" autocomplete="off">
+<label for="u-nuvem">Nome da conta de nuvem</label><input id="u-nuvem" type="text" maxlength="40" required autocapitalize="off">
+<label for="s-nuvem">Senha</label><input id="s-nuvem" type="password" maxlength="200" required>
+<label class="conf"><input id="c-nuvem" type="checkbox" required><span>Entendo que a conta de nuvem e o save dela serão apagados para sempre.</span></label>
+<button id="b-nuvem" type="submit">Excluir conta de nuvem</button>
+<div id="m-nuvem" class="msg" role="status"></div>
+</form>
+</div>
+
+<h2 id="sem-senha">Esqueci a senha</h2>
+<p>As senhas são guardadas só de forma cifrada e não existe recuperação, então não conseguimos provar que a conta é sua sem ela. Abra um chamado em <a href="https://github.com/trabalhodelpapa-beep/roulette-heroes-download/issues" rel="noopener">github.com/trabalhodelpapa-beep/roulette-heroes-download/issues</a> com o seu usuário (nunca escreva a senha) e explique o pedido. Quais dados são guardados e por quanto tempo está na <a href="privacidade.html">política de privacidade</a>.</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var API = "https://banalidas-servidor.vercel.app";
+  var NUVEM = "https://cuhnbfyozuhdnhidmvud.supabase.co", NUVEM_CHAVE = "sb_publishable_us2gNNr8vksXFvJaiJx37w_nd13Ec2n";
+  function msg(id, tipo, texto){ var m = document.getElementById("m-" + id); m.className = "msg " + tipo; m.textContent = texto; }
+  function trava(id, sim){ document.getElementById("b-" + id).disabled = sim; }
+  function post(url, corpo, cab){
+    var h = {"Content-Type": "application/json"}; for(var k in (cab || {})) h[k] = cab[k];
+    return fetch(url, {method: "POST", headers: h, body: JSON.stringify(corpo)}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, status: r.status, d: d}; }); });
+  }
+  document.getElementById("f-jogo").addEventListener("submit", function(e){
+    e.preventDefault(); msg("jogo", "", ""); trava("jogo", true);
+    post(API + "/api/auth/excluir-conta", {usuario: document.getElementById("u-jogo").value.trim(), senha: document.getElementById("s-jogo").value})
+      .then(function(r){
+        if(r.ok){ msg("jogo", "ok", "Conta excluída. Todos os dados dela foram apagados do servidor."); document.getElementById("f-jogo").reset(); }
+        else msg("jogo", "erro", r.d && r.d.erro ? r.d.erro : "Não foi possível excluir a conta (erro " + r.status + ").");
+      })
+      .catch(function(){ msg("jogo", "erro", "Sem conexão com o servidor. Tente de novo."); })
+      .then(function(){ trava("jogo", false); });
+  });
+  var ERROS_NUVEM = {credenciais_invalidas: "Nome ou senha incorretos.", bloqueado: "Muitas tentativas erradas. Tente de novo em 15 minutos."};
+  document.getElementById("f-nuvem").addEventListener("submit", function(e){
+    e.preventDefault(); msg("nuvem", "", ""); trava("nuvem", true);
+    var h = {apikey: NUVEM_CHAVE}, nome = document.getElementById("u-nuvem").value.trim(), senha = document.getElementById("s-nuvem").value;
+    post(NUVEM + "/rest/v1/rpc/conta_entrar", {p_nome: nome, p_senha: senha}, h).then(function(r){
+      if(!r.ok || !r.d || r.d.erro || !r.d.token) throw new Error(ERROS_NUVEM[r.d && r.d.erro] || "Não foi possível entrar na conta de nuvem.");
+      return post(NUVEM + "/rest/v1/rpc/conta_excluir", {p_token: r.d.token, p_senha: senha}, h);
+    }).then(function(r){
+      if(r.ok && r.d && r.d.ok){ msg("nuvem", "ok", "Conta de nuvem excluída. O nome, a senha e o save dela foram apagados."); document.getElementById("f-nuvem").reset(); }
+      else throw new Error(ERROS_NUVEM[r.d && r.d.erro] || "Não foi possível excluir a conta de nuvem.");
+    }).catch(function(err){ msg("nuvem", "erro", err && err.message ? err.message : "Sem conexão. Tente de novo."); })
+      .then(function(){ trava("nuvem", false); });
+  });
+})();
+</script>
+</body>
+</html>
